@@ -215,6 +215,166 @@ formula:{t:'مختبر الصيغة الوضعية والجزيئية',s:'من �
 
 };
 
+/* ================= الفصل الثاني: الغازات ================= */
+/* particle helper: n particles inside box, speed scale sp */
+function gas(n,col){const P=[];for(let i=0;i<n;i++){const a=Math.random()*6.283;P.push({x:Math.random(),y:Math.random(),vx:Math.cos(a),vy:Math.sin(a),c:col})}return P}
+function stepGas(P,dt,sp){P.forEach(p=>{p.x+=p.vx*dt*sp;p.y+=p.vy*dt*sp;if(p.x<0){p.x=-p.x;p.vx=-p.vx}if(p.x>1){p.x=2-p.x;p.vx=-p.vx}if(p.y<0){p.y=-p.y;p.vy=-p.vy}if(p.y>1){p.y=2-p.y;p.vy=-p.vy}})}
+const drawGas=(P,x,y,w,h,r=5)=>P.map(p=>`<circle cx="${(x+r+p.x*(w-2*r)).toFixed(1)}" cy="${(y+r+p.y*(h-2*r)).toFixed(1)}" r="${r}" fill="${p.c}"/>`).join('');
+const SQ=x=>'<span class="sq"><svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 L3 11 L6 19 L10 1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>'+x+'</span></span>';
+const TX=(x,y,t,o='')=>`<text direction="rtl" x="${x}" y="${y}" text-anchor="middle" font-family="IBM Plex Sans Arabic" ${o}>${t}</text>`;
+const TL=(x,y,t,o='')=>`<text direction="ltr" x="${x}" y="${y}" font-family="Inter" ${o}>${t}</text>`;
+/* small x-y plot frame: returns {h, X(v), Y(v)} */
+function frame(x0,y0,w,h,xmin,xmax,ymin,ymax,xl,yl,xt,yt){
+  const X=v=>x0+(v-xmin)/(xmax-xmin)*w,Y=v=>y0+h-(v-ymin)/(ymax-ymin)*h;
+  let s=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="rgba(255,255,255,.03)" stroke="#2c4a63"/>`;
+  xt.forEach(v=>s+=`<line x1="${X(v)}" y1="${y0}" x2="${X(v)}" y2="${y0+h}" stroke="#1d3650"/>`+TL(X(v)-8,y0+h+16,v,'font-size="11" fill="#8fb3c9"'));
+  yt.forEach(v=>s+=`<line x1="${x0}" y1="${Y(v)}" x2="${x0+w}" y2="${Y(v)}" stroke="#1d3650"/>`+`<text x="${x0-6}" y="${Y(v)+4}" text-anchor="end" font-family="Inter" font-size="11" fill="#8fb3c9">${v}</text>`);
+  s+=TL(x0+w-40,y0+h+34,xl,'font-size="13" font-weight="700" fill="#cfe6fb"')+TL(x0-34,y0-10,yl,'font-size="13" font-weight="700" fill="#cfe6fb"');
+  return{h:s,X,Y}}
+
+const L2={
+/* ---------------- 6. Boyle ---------------- */
+boyle:{t:'مختبر قانون بويل',s:'زيدي الضغط على المكبس وراقبي حجم الغاز وحاصل ضرب P × V',init(){
+  const s=svg('0 0 640 440');let P=1;const k=4;const G=gas(26,'#2ad4c9');
+  const c1=card('الضغط المسلّط');const sp=slider(c1,'الضغط P',0.5,4,0.1,P,'atm',v=>{P=v});
+  btns(c1,[['<bdi dir="ltr">1 atm</bdi>',()=>sp.set(1)],['<bdi dir="ltr">2 atm</bdi>',()=>sp.set(2)],['<bdi dir="ltr">4 atm</bdi>',()=>sp.set(4)]]);
+  const o=ro(card('القراءات (درجة الحرارة وكمية الغاز ثابتتان)'),[['p','الضغط P (atm)'],['v','الحجم V (L)'],['pv','P × V'],['r','الحجم الجديد ÷ الحجم عند <bdi dir="ltr">1 atm</bdi>']]);
+  sum('<p><b>قانون بويل:</b> يتناسب حجم الغاز عكسياً مع الضغط المسلط عليه عند ثبوت درجة الحرارة وكمية الغاز.</p><p dir="ltr" style="text-align:center;font:700 18px Inter">P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub></p><p>لاحظي أن مضاعفة الضغط تجعل الحجم <b>نصف</b> ما كان، وأن <b>P × V</b> يبقى ثابتاً.</p>');
+  let Vs=k/P;
+  return anim(t=>{Vs+=(k/P-Vs)*0.12;const V=Vs;
+    const top=70,bot=400,H=(bot-top)*V/8,py=bot-H;stepGas(G,0.016,0.9);
+    let h=`<rect x="58" y="${top-6}" width="184" height="${bot-top+12}" rx="8" fill="none" stroke="#9fd8e0" stroke-width="3"/>`;
+    h+=`<rect x="62" y="${py}" width="176" height="${H}" fill="rgba(42,212,201,.10)"/>`+drawGas(G,64,py+2,172,H-4,5);
+    h+=`<rect x="60" y="${py-16}" width="180" height="16" rx="3" fill="#94a3b8"/><rect x="144" y="${py-70}" width="12" height="54" fill="#64748b"/>`;
+    const nW=Math.round(P*2);for(let i=0;i<nW;i++)h+=`<rect x="${110}" y="${py-84-i*14}" width="80" height="12" rx="3" fill="#d9a94e" stroke="#7a5a1c"/>`;
+    h+=TX(150,30,'كل ثقل يمثل نصف جو','font-size="13" fill="#9fd8e0"');
+    const F=frame(340,70,260,300,0,8,0,4,'V (L)','P (atm)',[0,2,4,6,8],[0,1,2,3,4]);h+=F.h;
+    let d='';for(let v=1;v<=8.01;v+=0.1)d+=(d?'L':'M')+F.X(v).toFixed(1)+' '+F.Y(k/v).toFixed(1);
+    h+=`<path d="${d}" fill="none" stroke="#f1d48a" stroke-width="2.5"/><circle cx="${F.X(V)}" cy="${F.Y(k/V)}" r="7" fill="#4ade80" stroke="#fff" stroke-width="2"/>`;
+    h+=`<rect x="${F.X(0)}" y="${F.Y(k/V)}" width="${F.X(V)-F.X(0)}" height="${F.Y(0)-F.Y(k/V)}" fill="rgba(74,222,128,.12)" stroke="#4ade80" stroke-dasharray="4 4"/>`;
+    h+=TX(470,425,'مساحة المستطيل = P × V ثابتة دائماً','font-size="13" fill="#9fd8e0"');
+    s.innerHTML=h;o.p.textContent=r2(P,2);o.v.textContent=r2(k/P,2);o.pv.textContent=r2(P*(k/P),2)+' atm·L';o.r.textContent='× '+r2(1/P,2)})}},
+
+/* ---------------- 7. Charles ---------------- */
+charles:{t:'مختبر قانون شارل',s:'سخّني الغاز أو برّديه تحت ضغط ثابت وراقبي حجمه',init(){
+  const s=svg('0 0 640 440');let tc=27;const G=gas(22,'#f59e0b');
+  const c1=card('درجة الحرارة');const sl=slider(c1,'درجة الحرارة t',-250,300,1,tc,'°C',v=>{tc=v});
+  btns(c1,[['ماء مثلج <bdi dir="ltr">0 °C</bdi>',()=>sl.set(0)],['الغرفة <bdi dir="ltr">27 °C</bdi>',()=>sl.set(27)],['ماء يغلي <bdi dir="ltr">100 °C</bdi>',()=>sl.set(100)]]);
+  const o=ro(card('القراءات (الضغط وكمية الغاز ثابتان)'),[['t','t (°C)'],['T','T = t + 273 (K)'],['v','الحجم V (L)'],['k','V ÷ T']]);
+  sum('<p><b>قانون شارل:</b> يتناسب حجم كمية محدودة من الغاز تناسباً طردياً مع درجة الحرارة المقاسة <b>بالكلفن</b> عند ثبوت الضغط وكمية الغاز.</p><p dir="ltr" style="text-align:center;font:700 18px Inter">V<sub>1</sub> / T<sub>1</sub> = V<sub>2</sub> / T<sub>2</sub></p><p>لو مددنا الخط إلى الحجم صفر لوصلنا إلى <b><bdi dir="ltr">−273 °C</bdi></b> وهي <b>الصفر المطلق</b> <bdi dir="ltr">(0 K)</bdi>.</p>');
+  let Vs=3;
+  return anim(()=>{const T=tc+273,V=T/100;Vs+=(V-Vs)*0.12;stepGas(G,0.016,0.35+0.9*Math.sqrt(T/300));
+    const top=80,bot=380,H=(bot-top)*Vs/6,py=bot-H;
+    let h=`<rect x="58" y="${top-6}" width="184" height="${bot-top+12}" rx="8" fill="none" stroke="#9fd8e0" stroke-width="3"/>`;
+    const col=tc>27?mix('#0b2a3f','#7c2d12',Math.min(1,(tc-27)/270)):mix('#0b2a3f','#1e3a8a',Math.min(1,(27-tc)/270));
+    h+=`<rect x="62" y="${py}" width="176" height="${H}" fill="${col}"/>`+drawGas(G,64,py+2,172,H-4,5);
+    h+=`<rect x="60" y="${py-16}" width="180" height="16" rx="3" fill="#94a3b8"/><rect x="110" y="${py-30}" width="80" height="14" rx="3" fill="#d9a94e"/>`;
+    h+=TX(150,40,'ثقل ثابت فوق المكبس = ضغط ثابت','font-size="13" fill="#9fd8e0"');
+    if(tc>40)for(let i=0;i<5;i++)h+=`<path d="M${80+i*35} 418 q8 -14 0 -24 q14 10 6 24z" fill="#f97316" opacity="${Math.min(1,(tc-40)/150)}"/>`;
+    if(tc<-5)h+=TX(150,415,'تبريد','font-size="14" fill="#93c5fd" font-weight="700"');
+    const F=frame(340,70,260,290,-300,300,0,6,'t (°C)','V (L)',[-273,-100,0,100,300].filter(v=>v!==-273).concat([]),[0,2,4,6]);h+=F.h;
+    h+=`<line x1="${F.X(-273)}" y1="${F.Y(0)}" x2="${F.X(-200)}" y2="${F.Y(0.73)}" stroke="#f1d48a" stroke-width="2" stroke-dasharray="5 5"/><line x1="${F.X(-200)}" y1="${F.Y(0.73)}" x2="${F.X(300)}" y2="${F.Y(5.73)}" stroke="#f1d48a" stroke-width="2.5"/>`;
+    h+=`<circle cx="${F.X(-273)}" cy="${F.Y(0)}" r="5" fill="#ef4444"/>`+TL(F.X(-273)-6,F.Y(0)-12,'−273','font-size="12" font-weight="700" fill="#fca5a5"');
+    h+=`<circle cx="${F.X(tc)}" cy="${F.Y(V)}" r="7" fill="#4ade80" stroke="#fff" stroke-width="2"/>`;
+    h+=TX(470,425,'الصفر المطلق: الحجم النظري = صفر','font-size="13" fill="#fca5a5"');
+    s.innerHTML=h;o.t.textContent=tc;o.T.textContent=T;o.v.textContent=r2(V,2);o.k.textContent=(V/T).toFixed(4)})}},
+
+/* ---------------- 8. Gay-Lussac (pressure–temperature) ---------------- */
+gayp:{t:'مختبر قانون غي-لوساك (الضغط ودرجة الحرارة)',s:'سخّني علبة معطّر الجو المغلقة وراقبي ضغط الغاز داخلها',init(){
+  const s=svg('0 0 640 440');let tc=17;const G=gas(28,'#a78bfa');
+  const c1=card('درجة حرارة العلبة (الحجم ثابت)');const sl=slider(c1,'درجة الحرارة t',-50,500,1,tc,'°C',v=>{tc=v});
+  btns(c1,[['<bdi dir="ltr">17 °C</bdi>',()=>sl.set(17)],['<bdi dir="ltr">187 °C</bdi> (مثال 2-7)',()=>sl.set(187)],['<bdi dir="ltr">400 °C</bdi>',()=>sl.set(400)]]);
+  const o=ro(card('القراءات'),[['T','T (K)'],['p','الضغط P (atm)'],['k','P ÷ T'],['s','الحالة']]);
+  sum('<p><b>قانون غي-لوساك:</b> يتغير ضغط كتلة معينة من الغاز تغيراً طردياً مع درجة حرارته المقاسة <b>بالكلفن</b> إذا كانت كميته وحجمه ثابتين.</p><p dir="ltr" style="text-align:center;font:700 18px Inter">P<sub>1</sub> / T<sub>1</sub> = P<sub>2</sub> / T<sub>2</sub></p><p>لهذا يُنصح بعدم رمي علب المعطرات في النار: ترتفع الطاقة الحركية للجزيئات فتزداد اصطداماتها بالجدران ويرتفع الضغط حتى تنفجر العلبة.</p>');
+  return anim(()=>{const T=tc+273,P=3*T/290;stepGas(G,0.016,0.35+0.9*Math.sqrt(T/300));const danger=P>6;
+    let h=`<rect x="80" y="110" width="150" height="270" rx="22" fill="${danger?'#4c1d1d':'#14324a'}" stroke="${danger?'#ef4444':'#9fd8e0'}" stroke-width="3"/><rect x="128" y="80" width="54" height="32" rx="6" fill="#64748b"/><rect x="146" y="64" width="18" height="18" rx="3" fill="#94a3b8"/>`;
+    h+=drawGas(G,86,116,138,258,5);
+    if(tc>40)for(let i=0;i<4;i++)h+=`<path d="M${100+i*34} 428 q8 -16 0 -28 q15 12 6 28z" fill="#f97316" opacity="${Math.min(1,(tc-40)/200)}"/>`;
+    const cx=440,cy=200,R=120,ang=a=>Math.PI*(1.15-1.3*Math.min(1,a/8));
+    h+=`<circle cx="${cx}" cy="${cy}" r="${R+12}" fill="#0b2235" stroke="#2c4a63" stroke-width="3"/>`;
+    for(let v=0;v<=8;v++){const a=ang(v);h+=`<line x1="${cx+Math.cos(a)*(R-14)}" y1="${cy-Math.sin(a)*(R-14)}" x2="${cx+Math.cos(a)*R}" y2="${cy-Math.sin(a)*R}" stroke="${v>=6?'#ef4444':'#9fd8e0'}" stroke-width="3"/><text x="${cx+Math.cos(a)*(R-32)}" y="${cy-Math.sin(a)*(R-32)+5}" text-anchor="middle" font-family="Inter" font-size="14" fill="${v>=6?'#fca5a5':'#cfe6fb'}">${v}</text>`}
+    const a=ang(P);h+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*(R-20)}" y2="${cy-Math.sin(a)*(R-20)}" stroke="#f1d48a" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#f1d48a"/>`;
+    h+=TL(cx-18,cy+50,'atm','font-size="15" fill="#8fb3c9"');
+    h+=`<text x="${cx}" y="${cy+90}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="26" fill="${danger?'#f87171':'#4ade80'}">${r2(P,2)} atm</text>`;
+    if(danger)h+=TX(cx,410,'خطر! الضغط مرتفع جداً وقد تنفجر العلبة','font-size="16" font-weight="700" fill="#f87171"');
+    s.innerHTML=h;o.T.textContent=T;o.p.textContent=r2(P,2);o.k.textContent=r2(P/T,4);o.s.textContent=danger?'خطر انفجار':'آمنة'})}},
+
+/* ---------------- 9. ideal gas ---------------- */
+ideal:{t:'مختبر معادلة الغاز المثالي',s:'غيّري عدد المولات ودرجة الحرارة والحجم واحسبي الضغط من PV = nRT',init(){
+  const s=svg('0 0 640 440');let n=1,T=273,V=22.4;const R=0.082;let G=gas(12,'#2ad4c9');
+  const c1=card('المتغيرات');
+  const sn=slider(c1,'عدد المولات n',0.2,3,0.1,n,'mol',v=>{n=v;const m=Math.round(v*12);while(G.length<m)G.push(...gas(1,'#2ad4c9'));G.length=m});
+  const sT=slider(c1,'درجة الحرارة T',100,600,1,T,'K',v=>{T=v});
+  const sV=slider(c1,'الحجم V',5,50,0.1,V,'L',v=>{V=v});
+  btns(c1,[['الظروف القياسية STP',()=>{sn.set(1);sT.set(273);sV.set(22.4)}]]);
+  const o=ro(card('النتيجة'),[['p','الضغط P = nRT ÷ V'],['pt','بوحدة Torr'],['vm','الحجم المولي V ÷ n'],['g','الحالة']]);
+  sum('<p dir="ltr" style="text-align:center;font:700 20px Inter">PV = nRT</p><p dir="ltr" style="text-align:center;font:600 15px Inter">R = 0.082 atm·L / mol·K</p><p>نستعمل دائماً: الضغط بوحدة <bdi dir="ltr">atm</bdi> ، الحجم باللتر <bdi dir="ltr">L</bdi> ، عدد المولات بالمول، ودرجة الحرارة بالكلفن <bdi dir="ltr">K</bdi>.</p><p>في الظروف القياسية <bdi dir="ltr">(STP: 0 °C , 1 atm)</bdi> يشغل المول الواحد من أي غاز <bdi dir="ltr">22.4 L</bdi>.</p>');
+  return anim(()=>{const P=n*R*T/V;stepGas(G,0.016,0.3+0.9*Math.sqrt(T/300));
+    const W=120+V/50*380,x=320-W/2,y=90,H=250;
+    let h=`<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="10" fill="rgba(42,212,201,.06)" stroke="#9fd8e0" stroke-width="3"/>`+drawGas(G,x+4,y+4,W-8,H-8,6);
+    h+=`<text x="320" y="50" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#f1d48a">P = ${r2(n,2)} × 0.082 × ${T} / ${r2(V,1)} = ${r2(P,3)} atm</text>`;
+    const bw=Math.min(560,P/4*560);h+=`<rect x="40" y="380" width="560" height="18" rx="9" fill="#0b2235"/><rect x="40" y="380" width="${bw}" height="18" rx="9" fill="${P>3?'#ef4444':'#4ade80'}"/>`;
+    h+=TX(320,425,'مقياس الضغط من صفر إلى 4 جو','font-size="13" fill="#9fd8e0"');
+    s.innerHTML=h;o.p.textContent=r2(P,3)+' atm';o.pt.textContent=r2(P*760,1)+' Torr';o.vm.textContent=r2(V/n,2)+' L/mol';
+    o.g.textContent=(Math.abs(n-1)<0.01&&T===273&&Math.abs(V-22.4)<0.05)?'STP':'—'})}},
+
+/* ---------------- 10. Dalton ---------------- */
+dalton:{t:'مختبر قانون دالتون للضغوط الجزئية',s:'افتحي الصمام بين الوعاءين واحسبي الضغط الجزئي لكل غاز والضغط الكلي',init(){
+  const s=svg('0 0 640 440');let V1=1,P1=720,V2=2,P2=540,open=0,go=false;
+  const A=gas(14,'#94a3b8'),B=gas(20,'#3b82f6');
+  const c1=card('الوعاء الأول: CO<sub>2</sub>');slider(c1,'الحجم',0.5,3,0.5,V1,'L',v=>{V1=v;rs()});slider(c1,'الضغط',100,900,10,P1,'Torr',v=>{P1=v;rs()});
+  const c2=card('الوعاء الثاني: N<sub>2</sub>');slider(c2,'الحجم',0.5,3,0.5,V2,'L',v=>{V2=v;rs()});slider(c2,'الضغط',100,900,10,P2,'Torr',v=>{P2=v;rs()});
+  btns(card('الصمام'),[[ic('play','افتحي الصمام'),()=>{go=true}],[ic('reset','أغلقيه من جديد'),()=>rs(),'alt']]);
+  function rs(){go=false;open=0}
+  const o=ro(card('بعد فتح الصمام (درجة الحرارة ثابتة)'),[['a','الضغط الجزئي لـ CO<sub>2</sub>'],['b','الضغط الجزئي لـ N<sub>2</sub>'],['v','الحجم الكلي V'],['t','الضغط الكلي PT']]);
+  sum('<p><b>قانون دالتون:</b> الضغط الكلي لخليط من الغازات يساوي مجموع الضغوط الجزئية لكل غاز في الخليط، على شرط ألّا يحدث تفاعل بينها.</p><p dir="ltr" style="text-align:center;font:700 18px Inter">P<sub>T</sub> = P<sub>1</sub> + P<sub>2</sub> + P<sub>3</sub> + …</p><p>عند فتح الصمام يتمدد كل غاز ليشغل الحجم الكلي، فنحسب ضغطه الجديد بقانون بويل ثم نجمع.</p>');
+  return anim(()=>{if(go)open=Math.min(1,open+0.01);stepGas(A,0.016,0.8);stepGas(B,0.016,0.8);
+    const Vt=V1+V2,w1=60+V1*50,w2=60+V2*50,x1=320-30-w1,x2=350,y=110,H=200;
+    let h=`<rect x="${x1}" y="${y}" width="${w1}" height="${H}" rx="14" fill="rgba(148,163,184,.06)" stroke="#9fd8e0" stroke-width="3"/><rect x="${x2}" y="${y}" width="${w2}" height="${H}" rx="14" fill="rgba(59,130,246,.06)" stroke="#9fd8e0" stroke-width="3"/>`;
+    h+=`<rect x="${x1+w1}" y="${y+H/2-8}" width="${x2-x1-w1}" height="16" fill="#1e3a52" stroke="#9fd8e0"/><circle cx="${(x1+w1+x2)/2}" cy="${y+H/2}" r="12" fill="${open>0?'#4ade80':'#ef4444'}" stroke="#fff" stroke-width="2"/>`;
+    const fa=1-open*V2/Vt,fb=1-open*V1/Vt;
+    h+=A.map((p,i)=>{const inL=i<A.length*fa;const bx=inL?x1:x2,bw=inL?w1:w2;return `<circle cx="${bx+8+p.x*(bw-16)}" cy="${y+8+p.y*(H-16)}" r="6" fill="#94a3b8"/>`}).join('');
+    h+=B.map((p,i)=>{const inR=i<B.length*fb;const bx=inR?x2:x1,bw=inR?w2:w1;return `<circle cx="${bx+8+p.x*(bw-16)}" cy="${y+8+p.y*(H-16)}" r="6" fill="#3b82f6"/>`}).join('');
+    const pa=P1*V1/Vt,pb=P2*V2/Vt;
+    h+=`<text x="${x1+w1/2}" y="${y-14}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="16" fill="#cbd5e1">CO${'<tspan baseline-shift="-22%" font-size="72%">2</tspan>'} · ${V1} L · ${P1} Torr</text>`;
+    h+=`<text x="${x2+w2/2}" y="${y-14}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="16" fill="#93c5fd">N${'<tspan baseline-shift="-22%" font-size="72%">2</tspan>'} · ${V2} L · ${P2} Torr</text>`;
+    if(open>=1){const sc=560/1200;h+=`<rect x="40" y="360" width="${pa*sc}" height="26" fill="#94a3b8"/><rect x="${40+pa*sc}" y="360" width="${pb*sc}" height="26" fill="#3b82f6"/>`;
+      h+=`<text x="${40+(pa+pb)*sc+8}" y="379" font-family="Inter" font-weight="700" font-size="15" fill="#f1d48a">P = ${r2(pa,1)} + ${r2(pb,1)} = ${r2(pa+pb,1)} Torr</text>`;
+      h+=TX(320,420,'الشريط الرمادي = الضغط الجزئي لثنائي أوكسيد الكاربون ، والأزرق = الضغط الجزئي للنتروجين','font-size="13" fill="#9fd8e0"')}
+    else h+=TX(320,385,'الصمام مغلق: كل غاز في وعائه','font-size="15" fill="#9fd8e0"');
+    s.innerHTML=h;const done=open>=1;o.a.textContent=done?r2(pa,1)+' Torr':'–';o.b.textContent=done?r2(pb,1)+' Torr':'–';o.v.textContent=Vt+' L';o.t.textContent=done?r2(pa+pb,1)+' Torr':'–'})}},
+
+/* ---------------- 11. Graham ---------------- */
+graham:{t:'مختبر قانون الانتشار لكراهام',s:'أطلقي غازين من طرفي الأنبوب وشاهدي أين يلتقيان',init(){
+  const s=svg('0 0 640 440');
+  const PR={nh:['NH3',17,'#3b82f6','HCl',36.5,'#22c55e','أمونيا','كلوريد الهيدروجين'],ho:['H2',2,'#f1f5f9','O2',32,'#ef4444','هيدروجين','أوكسجين'],hs:['He',4,'#facc15','SO2',64,'#f97316','هيليوم','ثنائي أوكسيد الكبريت'],cn:['CO',28,'#94a3b8','N2',28,'#3b82f6','أحادي أوكسيد الكاربون','نتروجين']};
+  let k='nh',t=0,run=false;
+  const c1=card('الغازان');const bb=btns(c1,Object.keys(PR).map((x,i)=>[SUBS(PR[x][0])+' و '+SUBS(PR[x][3]),b=>{k=x;t=0;run=false;[...bb.children].forEach(y=>y.classList.toggle('on',y===b))},i?'':'on']));
+  btns(card('التحكم'),[[ic('play','أطلقي الغازين'),()=>{t=0;run=true}],[ic('reset','من جديد'),()=>{t=0;run=false},'alt']]);
+  const o=ro(card('الحساب'),[['m','الكتلتان الموليتان'],['r','نسبة سرعتي الانتشار r<sub>1</sub> ÷ r<sub>2</sub>'],['d','نسبة المسافتين'],['w','الأسرع']]);
+  sum('<p><b>قانون كراهام:</b> سرعة انتشار الغازات النافذة خلال الثقوب الصغيرة تتناسب عكسياً مع الجذر التربيعي لكتلتها المولية (أو لكثافتها).</p><p dir="ltr" style="text-align:center;font:700 17px Inter">r<sub>1</sub> / r<sub>2</sub> = t<sub>2</sub> / t<sub>1</sub> = '+SQ('M<sub>2</sub> / M<sub>1</sub>')+'</p><p>الغاز الأخف ينتشر أسرع ويقطع مسافة أكبر، لذلك تتكون الحلقة البيضاء من <b>NH<sub>4</sub>Cl</b> أقرب إلى طرف <b>HCl</b>.</p>');
+  const D1=[],D2=[];for(let i=0;i<40;i++){D1.push([Math.random(),Math.random()]);D2.push([Math.random(),Math.random()])}
+  return anim(()=>{const R=PR[k],M1=R[1],M2=R[4],r1=1/Math.sqrt(M1),r2v=1/Math.sqrt(M2),f1=r1/(r1+r2v);
+    if(run){t=Math.min(1,t+0.006);if(t>=1)run=false}
+    const x0=60,x1=580,L=x1-x0,y=170,H=60,meet=x0+f1*L;
+    let h=`<rect x="${x0}" y="${y}" width="${L}" height="${H}" rx="30" fill="rgba(255,255,255,.04)" stroke="#9fd8e0" stroke-width="3"/>`;
+    h+=`<rect x="${x0-30}" y="${y+8}" width="36" height="${H-16}" rx="8" fill="#e2e8f0"/><rect x="${x1-6}" y="${y+8}" width="36" height="${H-16}" rx="8" fill="#e2e8f0"/>`;
+    const a1=t*f1*L,a2=t*(1-f1)*L;
+    D1.forEach(([u,v])=>{const xx=x0+u*a1;h+=`<circle cx="${xx}" cy="${y+10+v*(H-20)}" r="4.5" fill="${R[2]}" opacity="${1-u*0.5}"/>`});
+    D2.forEach(([u,v])=>{const xx=x1-u*a2;h+=`<circle cx="${xx}" cy="${y+10+v*(H-20)}" r="4.5" fill="${R[5]}" opacity="${1-u*0.5}"/>`});
+    h+=`<text x="${x0}" y="${y-18}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="18" fill="${R[2]}">${SUBV(R[0])}</text><text x="${x1}" y="${y-18}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="18" fill="${R[5]}">${SUBV(R[3])}</text>`;
+    h+=TX(x0+70,y+H+30,R[6]+' ('+M1+')','font-size="13" fill="#cfe6fb"')+TX(x1-80,y+H+30,R[7]+' ('+M2+')','font-size="13" fill="#cfe6fb"');
+    if(t>=1){h+=k==='nh'?`<rect x="${meet-7}" y="${y-4}" width="14" height="${H+8}" rx="6" fill="#fff" opacity=".95"/>`:`<line x1="${meet}" y1="${y-8}" x2="${meet}" y2="${y+H+8}" stroke="#f1d48a" stroke-width="3" stroke-dasharray="5 4"/>`;
+      h+=TX(meet,y+H+62,k==='nh'?'حلقة بيضاء من كلوريد الأمونيوم':'نقطة الالتقاء','font-size="15" font-weight="700" fill="#f1d48a"');
+      h+=`<line x1="${x0}" y1="350" x2="${meet}" y2="350" stroke="${R[2]}" stroke-width="4"/><line x1="${meet}" y1="350" x2="${x1}" y2="350" stroke="${R[5]}" stroke-width="4"/>`;
+      h+=`<text x="${(x0+meet)/2}" y="380" text-anchor="middle" font-family="Inter" font-weight="700" font-size="15" fill="${R[2]}">${r2(f1*100,1)}%</text><text x="${(meet+x1)/2}" y="380" text-anchor="middle" font-family="Inter" font-weight="700" font-size="15" fill="${R[5]}">${r2((1-f1)*100,1)}%</text>`;
+      h+=TX(320,420,'المسافة التي يقطعها كل غاز من طول الأنبوب','font-size="13" fill="#9fd8e0"')}
+    s.innerHTML=h;o.m.innerHTML=SUBS(R[0])+' = '+M1+' ، '+SUBS(R[3])+' = '+M2;o.r.textContent=r2(Math.sqrt(M2/M1),3);o.d.textContent=r2(f1/(1-f1),3);
+    o.w.innerHTML=M1===M2?'متساويان عملياً':SUBS(M1<M2?R[0]:R[3])})}},
+};
+Object.assign(LABS,L2);
+
+
 /* deep link: lab.html#lab=KEY or index.html#lab=KEY opens that lab directly (QR codes in the printed copy) */
 function hashLab(){const m=location.hash.match(/lab=([A-Za-z0-9_]+)/);if(!m||!LABS[m[1]])return;
   const b=document.querySelector('#pages [data-lab="'+m[1]+'"]');if(b){const w=b.closest('.pw')||b;w.scrollIntoView({block:'start'})}open(m[1])}

@@ -99,7 +99,7 @@ table.t .lt{direction:ltr;font-family:Inter,sans-serif}
 .mcq .op.two{grid-template-columns:1fr 1fr}
 .mcq .op span{padding:1px 8px;border-radius:7px;background:#f1f6f8}
 .mcq .op .ok{background:#dcfce7;color:#14532d;font-weight:700;box-shadow:inset 0 0 0 1.5px #22c55e}
-.mcq .op .ok:after{content:" ✓"}
+.mcq .op .ok:after{content:"";display:inline-block;width:.32em;height:.62em;border:solid #15803d;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-right:7px;vertical-align:.08em}
 .mcq .ex{margin-top:5px;font-size:13.5px;color:#334e5f;background:#f4f9fb;border-radius:8px;padding:4px 10px}
 details.rv{margin:0 0 8px;border:1px solid #e0ecf1;border-radius:12px;background:#fbfdfe;padding:8px 12px;font-size:14.5px}
 details.rv summary{cursor:pointer;font-weight:700;list-style:none;display:flow-root}
