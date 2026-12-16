@@ -374,6 +374,119 @@ graham:{t:'مختبر قانون الانتشار لكراهام',s:'أطلقي 
 };
 Object.assign(LABS,L2);
 
+/* ================= الفصل الثالث: المعادلات والحسابات ================= */
+/* formula parser: 'Ca3(PO4)2' -> {Ca:3,P:2,O:8} */
+function parseF(f){const st=[{}];let i=0;while(i<f.length){const c=f[i];
+  if(c==='('){st.push({});i++;continue}
+  if(c===')'){i++;let n='';while(/\d/.test(f[i]||''))n+=f[i++];const g=st.pop(),k=+(n||1);for(const e in g)st[st.length-1][e]=(st[st.length-1][e]||0)+g[e]*k;continue}
+  let e=c;i++;while(/[a-z]/.test(f[i]||''))e+=f[i++];let n='';while(/\d/.test(f[i]||''))n+=f[i++];st[st.length-1][e]=(st[st.length-1][e]||0)+ +(n||1)}return st[0]}
+const AM={H:1,C:12,N:14,O:16,Na:23,Mg:24,Al:27,Si:28,P:31,S:32,Cl:35.5,K:39,Ca:40,Ti:48,Fe:56,Cu:63.5,Ni:59,Cd:112,F:19};
+const molM=f=>{const o=parseF(f);let m=0;for(const e in o)m+=o[e]*AM[e];return m};
+const FH=f=>f.replace(/(?<=[A-Za-z)])(\d+)/g,'<sub>$1</sub>');
+const EQH=(R,P,co)=>R.map((f,i)=>(co[i]>1?co[i]:'')+FH(f)).join(' + ')+' <svg width="26" height="12" viewBox="0 0 26 12" style="vertical-align:middle;margin:0 6px" aria-hidden="true"><path d="M1 6h22M18 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> '+P.map((f,i)=>(co[R.length+i]>1?co[R.length+i]:'')+FH(f)).join(' + ');
+
+const EQS3=(R,P,co,y,fs)=>{const side=(L,off)=>L.map((f,i)=>(co[off+i]>1?co[off+i]:'')+SUBV(f)).join(' + ');
+  return `<text x="300" y="${y}" text-anchor="end" font-family="Inter" font-weight="700" font-size="${fs}" fill="#f1d48a">${side(R,0)}</text><path d="M308 ${y-fs*0.33}h28m-7 -6l7 6-7 6" fill="none" stroke="#f1d48a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="344" y="${y}" font-family="Inter" font-weight="700" font-size="${fs}" fill="#f1d48a">${side(P,R.length)}</text>`};
+const L3={
+/* ---------------- 12. balancing ---------------- */
+balance:{t:'مختبر موازنة المعادلات الكيميائية',s:'غيّري المعاملات حتى يتساوى عدد ذرات كل عنصر في الطرفين',init(){
+  const s=svg('0 0 640 440');
+  const EQS=[[['N2','H2'],['NH3'],[1,3,2]],[['Na','H2O'],['NaOH','H2'],[2,2,2,1]],[['KClO3'],['KCl','O2'],[2,2,3]],[['Al','O2'],['Al2O3'],[4,3,2]],[['C2H2','O2'],['CO2','H2O'],[2,5,4,2]],[['C8H18','O2'],['CO2','H2O'],[2,25,16,18]],[['Fe2O3','CO'],['Fe','CO2'],[1,3,2,3]]];
+  let q=0,co=[];
+  const c1=card('المعادلة');const bb=btns(c1,EQS.map((e,i)=>[e[0].map(FH).join(' + '),b=>{q=i;[...bb.children].forEach(y=>y.classList.toggle('on',y===b));reset()},i?'':'on']));
+  const c2=card('المعاملات (اضغطي + أو −)');const box=$('div',{style:'display:flex;flex-wrap:wrap;gap:8px;justify-content:center'});c2.append(box);
+  btns(c2,[[ic('reset','من جديد'),()=>reset(),'alt'],['أظهري الحل',()=>{co=EQS[q][2].slice();build();draw()},'alt']]);
+  const o=ro(card('النتيجة'),[['st','الحالة'],['m','كتل المتفاعلات = كتل النواتج؟']]);
+  sum('<p>المعادلة الكيميائية <b>الموزونة</b> يتساوى فيها عدد ذرات كل عنصر في الطرفين، وهذا تطبيق لقانون <b>حفظ الكتلة</b>.</p><p>نغيّر <b>المعاملات</b> (الأرقام أمام الصيغ) فقط، ولا نغيّر الأرقام الصغيرة داخل الصيغة لأنها تغيّر المادة نفسها.</p>');
+  function reset(){co=EQS[q][2].map(()=>1);build();draw()}
+  function build(){box.innerHTML='';const E=EQS[q],all=E[0].concat(E[1]);all.forEach((f,i)=>{const d=$('div',{style:'display:flex;flex-direction:column;align-items:center;gap:4px;background:#0b2235;border-radius:10px;padding:6px 8px;min-width:74px'});
+    const BS='padding:2px 16px;border:0;border-radius:8px;background:#0e7490;color:#fff;font:700 20px Inter;cursor:pointer';const up=$('button',{type:'button',style:BS},'+'),dn=$('button',{type:'button',style:BS},'−');
+    const v=$('b',{style:'font:700 20px Inter;color:#f1d48a'},co[i]);const nm=$('span',{style:'font:600 14px Inter;color:#cfe6fb'},FH(f));
+    up.onclick=()=>{co[i]=Math.min(30,co[i]+1);v.textContent=co[i];draw()};dn.onclick=()=>{co[i]=Math.max(1,co[i]-1);v.textContent=co[i];draw()};
+    d.append(up,v,nm,dn);box.append(d)})}
+  function draw(){const E=EQS[q],R=E[0],P=E[1],nR=R.length;const cnt=(L,off)=>{const o={};L.forEach((f,i)=>{const a=parseF(f);for(const e in a)o[e]=(o[e]||0)+a[e]*co[off+i]});return o};
+    const A=cnt(R,0),B=cnt(P,nR),els=[...new Set(Object.keys(A).concat(Object.keys(B)))];let ok=els.every(e=>A[e]===B[e]);
+    let h=EQS3(R,P,co,44,24);
+    h+=TX(170,96,'ذرات المتفاعلات','font-size="15" font-weight="700" fill="#cfe6fb"')+TX(470,96,'ذرات النواتج','font-size="15" font-weight="700" fill="#cfe6fb"');
+    const mx=Math.max(...els.map(e=>Math.max(A[e]||0,B[e]||0)));
+    els.forEach((e,k)=>{const y=125+k*62,a=A[e]||0,b=B[e]||0,good=a===b,sc=180/Math.max(mx,1);
+      h+=`<text x="320" y="${y+20}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="20" fill="${good?'#4ade80':'#f87171'}">${e}</text>`;
+      h+=`<rect x="${280-a*sc}" y="${y}" width="${a*sc}" height="28" rx="6" fill="${AC[e]||'#94a3b8'}" opacity=".85"/><rect x="360" y="${y}" width="${b*sc}" height="28" rx="6" fill="${AC[e]||'#94a3b8'}" opacity=".85"/>`;
+      h+=`<text x="${270-a*sc}" y="${y+20}" text-anchor="end" font-family="Inter" font-weight="700" font-size="17" fill="#fff">${a}</text><text x="${370+b*sc}" y="${y+20}" font-family="Inter" font-weight="700" font-size="17" fill="#fff">${b}</text>`});
+    h+=TX(320,425,ok?'المعادلة موزونة':'غير موزونة بعد: العناصر الحمراء غير متساوية','font-size="17" font-weight="700" fill="'+(ok?'#4ade80':'#fca5a5')+'"');
+    s.innerHTML=h;o.st.textContent=ok?'موزونة':'غير موزونة';
+    const mr=R.reduce((t,f,i)=>t+co[i]*molM(f),0),mp=P.reduce((t,f,i)=>t+co[nR+i]*molM(f),0);o.m.innerHTML='<bdi dir="ltr">'+r2(mr,1)+' g , '+r2(mp,1)+' g</bdi>'}
+  reset();}},
+
+/* ---------------- 13. stoichiometry ---------------- */
+stoich:{t:'مختبر الحسابات من المعادلة الموزونة',s:'من كتلة مادة معلومة إلى مولاتها، ثم مولات المادة المجهولة، ثم كتلتها أو حجمها',init(){
+  const s=svg('0 0 640 440');
+  const RX=[{e:[['C8H18','O2'],['CO2','H2O'],[2,25,16,18]],a:0,b:2,m:500,n:'مثال 3-4'},{e:[['NO2','O2','H2O'],['HNO3'],[4,1,2,4]],a:0,b:3,m:1500,n:'مثال 3-5'},{e:[['KClO3'],['KCl','O2'],[2,2,3]],a:0,b:2,m:1.65,n:'مثال 3-6'},{e:[['CaC2','H2O'],['C2H2','Ca(OH)2'],[1,2,1,1]],a:0,b:2,m:5.2,n:'تمرين 3-6'},{e:[['N2H4','O2'],['N2','H2O'],[1,1,1,2]],a:0,b:2,m:1000,n:'تمرين 3-10'},{e:[['CaCO3'],['CaO','CO2'],[1,1,1]],a:0,b:1,m:24.8,n:'مثال 3-14'}];
+  const GAS={O2:1,CO2:1,N2:1,H2:1,NO2:1,C2H2:1};
+  let q=0,m=500;
+  const c1=card('التفاعل');const bb=btns(c1,RX.map((r,i)=>[r.n,b=>{q=i;[...bb.children].forEach(y=>y.classList.toggle('on',y===b));sm.set(RX[i].m)},i?'':'on']));
+  const sm=slider(c1,'كتلة المادة المعلومة',0.5,2000,0.05,m,'g',v=>{m=v;draw()});
+  btns(c1,[['× 10',()=>sm.set(Math.min(2000,+(m*10).toFixed(2)))],['÷ 10',()=>sm.set(Math.max(0.5,+(m/10).toFixed(2)))]]);
+  const o=ro(card('النتائج'),[['ma','M للمادة المعلومة'],['na','عدد مولاتها'],['nb','مولات المادة المطلوبة'],['mb','كتلتها'],['vb','حجمها في STP']]);
+  sum('<p><b>الخطوات الثلاث:</b></p><p>'+NUM(1)+' كتلة A ÷ الكتلة المولية لـ A = مولات A</p><p>'+NUM(2)+' مولات A × نسبة المولات من المعادلة = مولات B</p><p>'+NUM(3)+' مولات B × الكتلة المولية لـ B = كتلة B (أو × 22.4 للحجم في STP)</p>');
+  function draw(){const R=RX[q],E=R.e,all=E[0].concat(E[1]),co=E[2];const A=all[R.a],B=all[R.b],Ma=molM(A),Mb=molM(B),na=m/Ma,nb=na*co[R.b]/co[R.a],mb=nb*Mb;
+    let h=EQS3(E[0],E[1],co,44,21);
+    const bx=(x,y,w,t1,t2,c)=>`<rect x="${x}" y="${y}" width="${w}" height="74" rx="14" fill="${c}" opacity=".9"/><foreignObject x="${x}" y="${y+6}" width="${w}" height="64"><div xmlns="http://www.w3.org/1999/xhtml" style="direction:rtl;text-align:center;font:600 14px 'IBM Plex Sans Arabic';color:#fff;line-height:1.5">${t1}<br><b dir="ltr" style="font:700 19px Inter;unicode-bidi:isolate">${t2}</b></div></foreignObject>`;
+    const ar=(x1,y1,x2,y2,t)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f1d48a" stroke-width="3"/><path d="M${x2} ${y2} l-10 -6 v12z" fill="#f1d48a" transform="rotate(${Math.atan2(y2-y1,x2-x1)*57.3} ${x2} ${y2})"/><foreignObject x="${x1===x2?x1-200:(x1+x2)/2-90}" y="${x1===x2?(y1+y2)/2-14:(y1+y2)/2-34}" width="${x1===x2?190:180}" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:${x1===x2?'right':'center'};font:600 13px Inter;color:#f1d48a;direction:ltr">${t}</div></foreignObject>`;
+    h+=bx(40,90,200,'كتلة '+FH(A),r2(m,2)+' g','#0e7490')+bx(400,90,200,'مولات '+FH(A),sci(na)+' mol','#0b4f74');
+    h+=bx(400,280,200,'مولات '+FH(B),sci(nb)+' mol','#0b4f74')+bx(40,280,200,'كتلة '+FH(B),sci(mb)+' g','#15803d');
+    h+=ar(240,127,398,127,'÷ '+r2(Ma,1)+' g/mol')+ar(500,166,500,278,co[R.b]+' mol '+FH(B)+' / '+co[R.a]+' mol '+FH(A))+ar(400,317,242,317,'× '+r2(Mb,1)+' g/mol');
+    if(GAS[B])h+=`<foreignObject x="40" y="380" width="560" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="direction:rtl;text-align:center;font:600 15px 'IBM Plex Sans Arabic';color:#9fd8e0">حجم ${FH(B)} في الظروف القياسية = <bdi dir="ltr">${sci(nb)} × 22.4 = ${sci(nb*22.4)} L</bdi></div></foreignObject>`;
+    s.innerHTML=h;o.ma.innerHTML=FH(A)+' = '+r2(Ma,1);o.na.innerHTML=sci(na)+' mol';o.nb.innerHTML=sci(nb)+' mol '+FH(B);o.mb.innerHTML=sci(mb)+' g';o.vb.innerHTML=GAS[B]?sci(nb*22.4)+' L':'ليس غازاً'}
+  draw();}},
+
+/* ---------------- 14. limiting reactant ---------------- */
+limiting:{t:'مختبر المادة المتفاعلة المحددة للناتج',s:'اختاري عدد مولات كل متفاعل وشاهدي أيهما ينفد أولاً وكم يتبقى من الآخر',init(){
+  const s=svg('0 0 640 440');
+  const RX=[{r:['N2','H2'],p:'NH3',c:[1,3,2],a:2,b:3},{r:['Ti','Cl2'],p:'TiCl4',c:[1,2,1],a:1.8,b:3.2},{r:['Na','Cl2'],p:'NaCl',c:[2,1,2],a:11.2,b:3.2},{r:['Mg','N2'],p:'Mg3N2',c:[3,1,1],a:6,b:4},{r:['SiO2','HF'],p:'SiF4',c:[1,4,1],a:4.5,b:2}];
+  let q=0,a=2,b=3;
+  const c1=card('التفاعل');const bb=btns(c1,RX.map((r,i)=>[(r.c[0]>1?r.c[0]:'')+FH(r.r[0])+' + '+(r.c[1]>1?r.c[1]:'')+FH(r.r[1]),x=>{q=i;[...bb.children].forEach(y=>y.classList.toggle('on',y===x));sa.set(RX[i].a);sb.set(RX[i].b);lab1();},i?'':'on']));
+  const c2=card('الكميات الموضوعة');const sa=slider(c2,'مولات المتفاعل الأول',0.2,12,0.1,a,'mol',v=>{a=v;draw()}),sb=slider(c2,'مولات المتفاعل الثاني',0.2,12,0.1,b,'mol',v=>{b=v;draw()});
+  function lab1(){const R=RX[q];[[sa,0],[sb,1]].forEach(([x,i])=>{const l=x.el.parentElement,sp=$('span',{},'مولات '+FH(R.r[i])+' ');l.firstChild.replaceWith(sp)})}
+  const o=ro(card('النتائج'),[['x','الناتج من الأول'],['y','الناتج من الثاني'],['l','المادة المحددة'],['p','الناتج الفعلي'],['e','المتبقي بدون تفاعل']]);
+  sum('<p><b>المادة المحددة للناتج:</b> المادة التي تتفاعل بشكل كامل، وعدد مولاتها يحدد عدد مولات الناتج.</p><p><b>الطريقة:</b> نضرب مولات كل متفاعل في نسبة (مولات الناتج ÷ مولاته) من المعادلة، والمادة التي تعطي <b>أقل</b> ناتج هي المحددة. والمادة الأخرى تكون <b>بكمية كبيرة</b> (فائضة).</p>');
+  function draw(){const R=RX[q],c=R.c;const x=a*c[2]/c[0],y=b*c[2]/c[1],L=x<=y?0:1,p=Math.min(x,y);const usedA=p*c[0]/c[2],usedB=p*c[1]/c[2],ea=a-usedA,eb=b-usedB;
+    let h=EQS3(R.r,[R.p],c,44,22);
+    const bar=(y,lab,tot,used,col)=>{const sc=440/12;return `<text x="140" y="${y+20}" text-anchor="end" font-family="Inter" font-weight="700" font-size="15" fill="#cfe6fb">${SUBV(lab)}</text>`+`<rect x="160" y="${y}" width="${tot*sc}" height="30" rx="6" fill="${col}" opacity=".25" stroke="${col}"/><rect x="160" y="${y}" width="${used*sc}" height="30" rx="6" fill="${col}"/><text x="${166+tot*sc}" y="${y+21}" font-family="Inter" font-weight="700" font-size="14" fill="#fff">${r2(tot,2)}</text>`};
+    h+=bar(90,R.r[0],a,usedA,'#3b82f6')+bar(140,R.r[1],b,usedB,'#22c55e');
+    h+=TX(320,205,'الجزء الممتلئ = ما تفاعل ، والباهت = ما تبقى','font-size="13" fill="#9fd8e0"');
+    h+=`<rect x="160" y="230" width="${p*440/12}" height="34" rx="6" fill="#f59e0b"/>`+TX(110,252,'الناتج','font-size="14" fill="#cfe6fb"')+`<text x="${168+p*440/12}" y="253" font-family="Inter" font-weight="700" font-size="15" fill="#fff">${r2(p,2)} mol</text>`;
+    h+=`<rect x="70" y="300" width="500" height="100" rx="16" fill="#0b2235" stroke="#2c4a63"/>`;
+    h+=TX(320,335,'المادة المحددة للناتج: '+SUBV(R.r[L]),'font-size="19" font-weight="700" fill="#4ade80"');
+    h+=TX(320,372,Math.abs(x-y)<1e-9?'الكميتان متكافئتان تماماً: لا يتبقى شيء':'يتبقى '+r2(L?ea:eb,2)+' مول من '+SUBV(R.r[1-L])+' بدون تفاعل','font-size="15" fill="#fcd34d"');
+    s.innerHTML=h;o.x.textContent=r2(x,2)+' mol';o.y.textContent=r2(y,2)+' mol';o.l.innerHTML=Math.abs(x-y)<1e-9?'لا توجد (متكافئتان)':FH(R.r[L]);o.p.innerHTML=r2(p,2)+' mol '+FH(R.p);o.e.innerHTML=Math.abs(x-y)<1e-9?'0':r2(L?ea:eb,2)+' mol '+FH(R.r[1-L])}
+  lab1();draw();}},
+
+/* ---------------- 15. percent yield ---------------- */
+yield:{t:'مختبر النسبة المئوية للناتج',s:'سخّني كاربونات الكالسيوم وقارني الناتج الفعلي بالناتج النظري',init(){
+  const s=svg('0 0 640 440');let m=24.8,inc=0,loss=0,imp=0,t=1,run=false;
+  const c1=card('التجربة: '+FH('CaCO3')+' تتفكك إلى '+FH('CaO')+' + '+FH('CO2'));const sM=slider(c1,'كتلة '+FH('CaCO3'),5,100,0.1,m,'g',v=>{m=v;t=1});
+  const c2=card('أسباب نقص الناتج الفعلي');
+  const s1=slider(c2,'تفاعل غير مكتمل',0,30,0.5,inc,'%',v=>{inc=v}),s2=slider(c2,'فقدان عند الترشيح والنقل',0,20,0.5,loss,'%',v=>{loss=v}),s3=slider(c2,'شوائب وتفاعلات جانبية',0,20,0.5,imp,'%',v=>{imp=v});
+  btns(c2,[['قيم مثال 3-14',()=>{sM.set(24.8);s1.set(4);s2.set(2.5);s3.set(0)}],[ic('play','سخّني'),()=>{t=0;run=true}]]);
+  const o=ro(card('النتائج'),[['n','مولات '+FH('CaCO3')],['th','الناتج النظري '+FH('CaO')],['ac','الناتج الفعلي '+FH('CaO')],['p','النسبة المئوية للناتج']]);
+  sum('<p dir="ltr" style="text-align:center;font:700 16px Inter">% = (actual ÷ theoretical) × 100%</p><p><b>الناتج النظري:</b> الكتلة المحسوبة من المعادلة الموزونة. <b>الناتج الفعلي:</b> الكتلة المقاسة عملياً، وتكون دائماً أقل بسبب: عدم اكتمال التفاعل، والتفاعلات الجانبية مع المواد غير النقية، والفقدان عند الترشيح أو النقل، وعدم دقة القياس.</p>');
+  return anim(()=>{if(run){t=Math.min(1,t+0.01);if(t>=1)run=false}
+    const n=m/100,th=n*56,f=(1-inc/100)*(1-loss/100)*(1-imp/100),ac=th*f,pc=f*100;
+    let h=`<rect x="70" y="80" width="200" height="190" rx="20" fill="#0b2235" stroke="#9fd8e0" stroke-width="3"/>`;
+    const solid=(1-t)*1+t*0.56;h+=`<rect x="90" y="${250-150*solid}" width="160" height="${150*solid}" rx="10" fill="${mix('#e2e8f0','#fef3c7',t)}"/>`;
+    if(t>0&&t<1)for(let i=0;i<8;i++)h+=`<circle cx="${100+((i*37)%150)}" cy="${240-((t*600+i*40)%170)}" r="6" fill="#94a3b8" opacity=".7"/>`;
+    for(let i=0;i<5;i++)h+=`<path d="M${95+i*35} 300 q8 -16 0 -28 q15 12 6 28z" fill="#f97316" opacity="${run?1:.35}"/>`;
+    h+=TX(170,330,t>=1?'بعد التسخين: CaO الصلب':'CaCO3 قبل التسخين','font-size="14" fill="#cfe6fb"');
+    const sc=260/Math.max(th,1);
+    h+=TX(470,100,'الناتج النظري','font-size="14" fill="#cfe6fb"')+`<rect x="340" y="110" width="${th*sc}" height="34" rx="6" fill="#0e7490"/><text x="${345}" y="133" font-family="Inter" font-weight="700" font-size="15" fill="#fff">${r2(th,2)} g</text>`;
+    h+=TX(470,180,'الناتج الفعلي','font-size="14" fill="#cfe6fb"')+`<rect x="340" y="190" width="${ac*sc*t}" height="34" rx="6" fill="#4ade80"/><text x="345" y="213" font-family="Inter" font-weight="700" font-size="15" fill="#03262f">${r2(ac*t,2)} g</text>`;
+    h+=`<text x="470" y="300" text-anchor="middle" font-family="Inter" font-weight="700" font-size="40" fill="#f1d48a">${r2(pc,1)}%</text>`+TX(470,330,'النسبة المئوية للناتج','font-size="14" fill="#9fd8e0"');
+    s.innerHTML=h;o.n.textContent=r2(n,3)+' mol';o.th.textContent=r2(th,2)+' g';o.ac.textContent=r2(ac,2)+' g';o.p.textContent=r2(pc,1)+'%'})}},
+};
+Object.assign(LABS,L3);
+
+
 
 /* deep link: lab.html#lab=KEY or index.html#lab=KEY opens that lab directly (QR codes in the printed copy) */
 function hashLab(){const m=location.hash.match(/lab=([A-Za-z0-9_]+)/);if(!m||!LABS[m[1]])return;
