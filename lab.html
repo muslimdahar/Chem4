@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبرات شفرة الكيمياء</title>
+<meta name="claude:search" content="ملزمة كيمياء تفاعلية للصف الرابع العلمي بعنوان شفرة الكيمياء، تُعرض كأوراق كتاب بحجم A4 مع مصغّرات للصفحات وأدوات قلم وتظليل. غلاف فيروزي بعنوان ذهبي ودوارق مختبر. الفصل الأول: المفاهيم الأساسية في الكيمياء، المول والكتلة المولية والصيغ الكيميائية، مع أمثلة وتمارين محلولة ومختبرات تفاعلية.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#03262f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شفرة الكيمياء">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Crimson+Text:ital,wght@1,400;1,600&family=Tajawal:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css?v=1797417034">
+<style>
+/* ===== cover ===== */
+.cover{background:#03262f url(cover-art-v2.jpg) center/100% 100% no-repeat;color:#fff}
+.cover:after{content:"";position:absolute;left:0;right:0;bottom:0;height:280px;background:linear-gradient(to bottom,rgba(2,26,34,0),rgba(2,26,34,.75) 42%,rgba(2,22,30,.96));pointer-events:none}
+.cv-top{position:absolute;top:178px;left:0;right:0;text-align:center}
+.cv-ttl{display:inline-block}
+.cv-title{margin:0;font:800 104px/1.25 Tajawal,"IBM Plex Sans Arabic",sans-serif!important;background:linear-gradient(180deg,#fbe7a6 0%,#e7bd5e 45%,#b8862f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+.cv-en{display:block;margin:-4px 0 18px;font:300 25px/1.2 Inter,sans-serif;color:#f1d48c;text-transform:uppercase;white-space:nowrap;text-align:center;opacity:.95}
+.cv-en span{letter-spacing:22.86px;margin-right:-22.86px}
+.cv-sub{font:600 25px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#f4ecd6;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.cv-yr{margin-top:4px;font:500 13px Inter,sans-serif;color:rgba(226,184,98,.85);letter-spacing:3px}
+.cv-by{position:absolute;bottom:66px;left:0;right:0;text-align:center;z-index:1}
+.cv-by .lbl{display:flex;align-items:center;gap:14px;margin:0 220px;color:#e2b862;font:700 14px "IBM Plex Sans Arabic",sans-serif}
+.cv-by .lbl:before{content:"";flex:1;height:1px;background:linear-gradient(to left,rgba(226,184,98,0),rgba(226,184,98,.7))}
+.cv-by .lbl:after{content:"";flex:1;height:1px;background:linear-gradient(to right,rgba(226,184,98,0),rgba(226,184,98,.7))}
+.cv-name{font:800 42px/1.35 Tajawal,"IBM Plex Sans Arabic",sans-serif;color:#f4ecd6;margin-top:2px;text-shadow:0 3px 18px rgba(0,0,0,.5)}
+.cv-foot{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:14px;color:rgba(174,240,234,.85);z-index:1}
+.cv-foot b{color:#e2b862;font-weight:700}
+/* ===== front pages ===== */
+.tp{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.tp>svg.lg{width:200px;height:200px}
+.tp h1{font:800 84px/1.25 Tajawal,"IBM Plex Sans Arabic",sans-serif!important;color:var(--navy);margin:16px 0 0}
+.tp .en{font:300 20px Inter,sans-serif;letter-spacing:9px;color:#0e7c8c;text-transform:uppercase}
+.tp .g{font-size:20px;color:#b7862a;font-weight:700}
+.tp .wv{width:300px;height:30px;margin:14px 0}
+.tp .n{font:800 46px/1.3 Tajawal,"IBM Plex Sans Arabic",sans-serif;color:#1e2a78}
+.tp .d{font-size:17px;color:#4a6577}
+.tp .z{position:absolute;bottom:60px;font-size:14px;color:#6b8799}.tp .z b{color:#b7862a}
+.ct .lead,.gd .lead{color:#4a6577;margin:0 0 18px;font-size:16px}
+.ct .feat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 26px}
+.ct .feat div{background:#f1f9fa;border:1px solid #d5ecef;border-radius:12px;padding:12px 8px;text-align:center;font:700 15px/1.4 Inter,"IBM Plex Sans Arabic",sans-serif;color:var(--navy)}
+.ct .feat span{display:block;font-size:24px;margin-bottom:4px}
+.ct h2,.gd h2{font-size:21px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.gd .tags{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin-bottom:24px}
+.gd .tags div{font-size:14.5px;line-height:1.55;padding:8px 10px;border-radius:10px;background:#f1f9fa}
+.toc-t{width:100%;border-collapse:collapse;font-size:16px}
+.toc-t td{padding:9px 6px;border-bottom:1px dashed var(--line)}
+.toc-t td:first-child{width:48px}
+.toc-t i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font:700 15px Inter,"IBM Plex Sans Arabic",sans-serif}
+.toc-t td:last-child{text-align:left;color:#6b8799;font-size:14px;white-space:nowrap}
+.toc-t .soon td:nth-child(2):after{content:"قريباً";font-size:12px;color:#6b8799;background:#eef4f7;border-radius:6px;padding:1px 8px;margin-right:8px}
+/* ===== chemistry content ===== */
+.cf{font-family:Inter,sans-serif;font-weight:600;direction:ltr;unicode-bidi:isolate;white-space:nowrap;color:#0b3f5c}
+.cf sub,.cf sup,.m sub,.m sup{font-size:.68em;line-height:0}
+.m{font-family:Inter,sans-serif;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.3;text-align:center}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 4px 1px}
+.fr>span:last-child{padding:1px 4px 0}
+.ceq{text-align:center;margin:5px 0 7px;font-size:16px;line-height:1.5}
+.ceq.ltr{direction:ltr;font-family:Inter,sans-serif}
+.ceq .r{color:#15803d;font-weight:700}
+.law{margin:4px auto 10px;padding:8px 16px;border-radius:12px;background:linear-gradient(135deg,#ecf8f8,#fdf6e3);border:1.5px solid #9fd8d3;text-align:center;font-weight:700;color:#0b3f5c;font-size:16px}
+.tg.tmr{background:#b45309}
+.r{color:#15803d;font-weight:700}
+.sl{margin:0 0 8px;padding:7px 12px;border-radius:12px;border:1px solid #e0ecf1;background:#fbfdfe;font-size:14.5px;line-height:1.65}
+.sl .qq{font-weight:700;margin:0 0 3px}
+.sl .qq i{font-style:normal;display:inline-grid;place-items:center;min-width:30px;height:24px;border-radius:12px;background:var(--navy);color:#fff;font:700 12.5px Inter,sans-serif;margin-left:6px;padding:0 6px;direction:ltr}
+.sl .aa p{margin:0 0 3px}
+.stp{margin:2px 0 8px;padding-right:22px}.stp li{margin-bottom:3px}
+.en2{font:italic 500 14px Inter,sans-serif;color:#6b8799;direction:ltr}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.bio{font-size:13px;line-height:1.6;color:#41606f;background:#f6fbfb;border:1px solid #dcefee;border-radius:12px;padding:8px 12px;margin:0 0 10px}
+.bio b{color:#0b4f74}
+table.t td.ar{text-align:right}
+</style>
+</head>
+<body class="lablist" style="background:#eef7f8;margin:0;overflow:auto">
+<div style="max-width:760px;margin:0 auto;padding:18px 14px 40px">
+<h1 style="font:700 24px 'IBM Plex Sans Arabic',sans-serif;color:#03262f;margin:6px 0 2px">🔬 مختبرات شفرة الكيمياء</h1>
+<p style="margin:0 0 14px;color:#4a6577">صفحة خفيفة للمختبرات فقط. <a href="index.html" style="color:#0e7c8c;font-weight:700">افتحي الملزمة كاملة ←</a></p>
+<h2 style="font:700 18px 'IBM Plex Sans Arabic',sans-serif;color:#0b4f74;margin:18px 0 6px">الفصل الأول</h2><button class="labbtn" data-lab="mass"><span class="ic">🔬</span><span><b>مختبر: قانون حفظ الكتلة</b><small>سخّني الزئبق أو القصدير في وعاء مغلق وراقبي الميزان، ثم جرّبي الوعاء المفتوح</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="ratio"><span class="ic">🔬</span><span><b>مختبر: قانون التراكيب الثابتة</b><small>فكّكي عينات مختلفة من المركب نفسه وقارني نسبة كتلتي العنصرين</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="gaylussac"><span class="ic">🔬</span><span><b>مختبر: غي-لوساك وأفوكادرو</b><small>شاهدي اتحاد الحجوم وعدد الجزيئات في كل حجم</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="mole"><span class="ic">🔬</span><span><b>مختبر: المول والكتلة المولية</b><small>اختاري مادة وغيّري كتلتها وشاهدي عدد المولات وعدد الجسيمات</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="formula"><span class="ic">🔬</span><span><b>مختبر: الصيغة الوضعية والجزيئية</b><small>اختاري مركباً وشاهدي الحل خطوة بخطوة، أو صمّمي مركبك بنفسك</small></span><span class="go">افتحي</span></button>
+</div>
+<script src="labs.js?v=1797417034"></script>
+</body></html>
