@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شفرة الكيمياء — الغلاف</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@200;300;500;700&family=Tajawal:wght@800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b1d24;display:flex;justify-content:center;padding:20px 0}
+.page{width:794px;height:1123px;overflow:hidden;position:relative;direction:rtl;font-family:"IBM Plex Sans Arabic",sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.cover{background:#03262f url(cover-art-v2.jpg) center/100% 100% no-repeat;color:#fff}
+.cover:after{content:"";position:absolute;left:0;right:0;bottom:0;height:280px;background:linear-gradient(to bottom,rgba(2,26,34,0),rgba(2,26,34,.75) 42%,rgba(2,22,30,.96));pointer-events:none}
+.cv-top{position:absolute;top:178px;left:0;right:0;text-align:center}
+.cv-ttl{display:inline-block}
+.cv-en{display:block;margin:-4px 0 18px;font:300 25px/1.2 Inter,sans-serif;color:#f1d48c;text-transform:uppercase;white-space:nowrap;text-align:center;opacity:.95}
+.cv-title{margin:0;font:800 104px/1.25 Tajawal,"IBM Plex Sans Arabic",sans-serif;background:linear-gradient(180deg,#fbe7a6 0%,#e7bd5e 45%,#b8862f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+.cv-sub{font:600 25px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#f4ecd6;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.cv-yr{margin-top:4px;font:500 13px Inter,sans-serif;color:rgba(226,184,98,.85);letter-spacing:3px}
+.cv-by{position:absolute;bottom:66px;left:0;right:0;text-align:center;z-index:1}
+.cv-by .lbl{display:flex;align-items:center;gap:14px;margin:0 220px;color:#e2b862;font:700 14px "IBM Plex Sans Arabic",sans-serif}
+.cv-by .lbl:before,.cv-by .lbl:after{content:"";flex:1;height:1px;background:linear-gradient(to left,rgba(226,184,98,0),rgba(226,184,98,.7))}
+.cv-by .lbl:after{background:linear-gradient(to right,rgba(226,184,98,0),rgba(226,184,98,.7))}
+.cv-name{font:800 42px/1.35 Tajawal,"IBM Plex Sans Arabic",sans-serif;color:#f4ecd6;margin-top:2px;text-shadow:0 3px 18px rgba(0,0,0,.5)}
+.cv-deg{font:500 17px "IBM Plex Sans Arabic",sans-serif;color:#aef0ea}
+.cv-foot{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:14px;color:rgba(174,240,234,.85);z-index:1}
+.cv-foot b{color:#e2b862;font-weight:700}
+</style></head><body>
+<section class="page cover">
+<div class="cv-top">
+<div class="cv-ttl"><h1 class="cv-title">شفرة الكيمياء</h1>
+<div class="cv-en" dir="ltr"><span>The Chemistry Code</span></div></div>
+<div class="cv-sub">ملزمة الكيمياء للصف الرابع العلمي</div>
+<div class="cv-yr" dir="ltr">2026 – 2027</div>
+</div>
+<div class="cv-by">
+<div class="lbl">إعداد</div>
+<div class="cv-name">المهندس مسلم الدهر</div>
+</div>
+<div class="cv-foot">صُممت خصيصاً لـ <b>زهراء مسلم</b></div>
+</section>
+<script>
+function fitEn(){document.querySelectorAll('.cv-ttl').forEach(function(b){var t=b.querySelector('.cv-title'),e=b.querySelector('.cv-en');var w=t.getBoundingClientRect().width-8,n=e.textContent.length;var sp=e.querySelector('span');sp.style.letterSpacing='0px';var cw=sp.getBoundingClientRect().width;var ls=(w-cw)/(n-1);sp.style.letterSpacing=ls+'px';sp.style.marginRight=(-ls)+'px';});}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(fitEn);window.addEventListener('load',fitEn);
+</script>
+</body></html>
