@@ -1,4 +1,4 @@
-/* شفرة الكيمياء — مختبرات الكيمياء (full screen) */
+/* المسائل الواضحات — مختبرات الرياضيات (full screen) */
 {
 const NS='http://www.w3.org/2000/svg';
 const $=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(h)e.innerHTML=h;return e};
@@ -8,7 +8,7 @@ const FT='font-family="Crimson Text,serif" font-style="italic"';
 
 /* modal shell */
 const lab=$('div',{class:'lab',role:'dialog','aria-modal':'true'});
-lab.innerHTML='<header><span class="ic">🔬</span><div><b></b><small></small></div><button class="x" aria-label="إغلاق">✕</button></header><div class="lb"><div class="stage"></div><div class="panel"></div></div>';
+lab.innerHTML='<header><span class="ic">🔬</span><div><b></b><small></small></div><button class="x" aria-label="إغلاق"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header><div class="lb"><div class="stage"></div><div class="panel"></div></div>';
 document.body.append(lab);
 const stage=lab.querySelector('.stage'),panel=lab.querySelector('.panel');
 let stop=null;
@@ -33,10 +33,15 @@ const svg=(vb)=>{const s=S('svg',{viewBox:vb});stage.append(s);return s};
 
 
 /* ---------- chemistry helpers ---------- */
-const NA='6.023×10²³';
-const sci=(x,d=3)=>{if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));if(e>=-2&&e<5)return (+x.toFixed(Math.max(0,d-1-e))).toString();const m=x/Math.pow(10,e);return m.toFixed(d-1)+'×10'+String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c==='-'?'⁻':c)).join('')};
+const NA='6.023\u200E×\u200E10²³';
+const sci=(x,d=3)=>{if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));if(e>=-2&&e<5)return (+x.toFixed(Math.max(0,d-1-e))).toString();const m=x/Math.pow(10,e);return m.toFixed(d-1)+'×10<sup>'+e+'</sup>'};
 const r2=(x,d=2)=>(+x.toFixed(d)).toString();
-const SUBS=s=>s.replace(/(\d+)/g,m=>m.split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[+c]).join(''));
+const SUBS=s=>s.replace(/(?<=[A-Za-z)])(\d+)/g,'<sub>$1</sub>');
+const SUBV=s=>s.replace(/(?<=[A-Za-z)])(\d+)/g,'<tspan baseline-shift="-22%" font-size="72%">$1</tspan>');
+const ICO={play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',pause:'<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/>',reset:'<path d="M5 12a7 7 0 1 0 2.2-5.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3.8 3.5v5.2H9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',fire:'<path d="M12 2.5c.6 3.4 4.8 5.6 4.8 10.6a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.8 2.3-4.9.2 1.6.9 2.6 2 3 .1-3.4-.4-5.6.5-8.7z" fill="#ff8a3d"/><path d="M12 12.2c.4 1.6 2.3 2.5 2.3 4.6a2.3 2.3 0 0 1-4.6 0c0-1.3.8-2 1.4-2.6.2.6.5 1 .9 1.1z" fill="#ffd166"/>',clip:'<rect x="5" y="4.5" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.5" y="2.5" width="7" height="4" rx="1.3" fill="currentColor"/><path d="M8.5 11h7M8.5 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const ic=(k,t)=>'<span style="display:inline-flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none">'+ICO[k]+'</svg><span>'+t+'</span></span>';
+const ARR='<svg width="18" height="12" viewBox="0 0 18 12" style="vertical-align:middle;margin:0 4px" aria-hidden="true"><path d="M17 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const NUM=n=>'<span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f1d48a;color:#10243a;font:700 13px Inter;margin:0 4px;vertical-align:middle">'+n+'</span>';
 const AC={H:'#f1f5f9',O:'#ef4444',Cl:'#22c55e',N:'#3b82f6',C:'#64748b',Na:'#a78bfa',Hg:'#cbd5e1',Sn:'#cbd5e1',Fe:'#b45309',S:'#facc15',K:'#c084fc',Ti:'#94a3b8'};
 const AR={H:1,C:12,N:14,O:16,Na:23,S:32,Cl:35.5,K:39,Ti:48,Fe:56,Hg:200.6,Sn:118.7};
 const atom=(x,y,r,el,lbl=true)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${AC[el]||'#94a3b8'}" stroke="#031827" stroke-width="1.5"/>`+(lbl&&r>=9?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="${Math.min(12,r)}" font-weight="700" font-family="Inter" fill="${el==='H'||el==='S'?'#0f172a':'#fff'}">${el}</text>`:'');
@@ -65,12 +70,12 @@ mass:{t:'مختبر قانون حفظ الكتلة',s:'سخّني الفلز ف�
   function setR(k,b){rx=k;[...rb.children].forEach(x=>x.classList.toggle('on',x===b));reset()}
   const sm=slider(c1,'كتلة الفلز',5,40,1,m,'g',v=>{m=v;reset()});
   const c2=card('التحكم');
-  const hb=btns(c2,[['🔥 ابدئي التسخين',b=>{heat=!heat;b.classList.toggle('on',heat);b.textContent=heat?'⏸ أوقفي التسخين':'🔥 ابدئي التسخين'}],['↺ من جديد',()=>reset(),'alt']]);
+  const hb=btns(c2,[[ic('fire','ابدئي التسخين'),b=>{heat=!heat;b.classList.toggle('on',heat);b.innerHTML=heat?ic('pause','أوقفي التسخين'):ic('fire','ابدئي التسخين')}],[ic('reset','من جديد'),()=>reset(),'alt']]);
   const vb=btns(c2,[['الوعاء مغلق',b=>setV(true,b),'on'],['الوعاء مفتوح',b=>setV(false,b),'alt']]);
   function setV(c,b){closed=c;[...vb.children].forEach(x=>x.classList.toggle('on',x===b));reset()}
   const o=ro(card('القراءات'),[['b','قراءة الميزان (g)'],['m','الفلز المتبقي (g)'],['x','الأوكسيد الناتج (g)'],['o','الأوكسجين المتحد (g)']]);
   sum('<p>في الوعاء <b>المغلق</b> لا تتغير قراءة الميزان مهما سخّنا، لأن كتلة المادة لا تفنى ولا تُخلق: <b>كتل المواد المتفاعلة = كتل المواد الناتجة</b>.</p><p>في الوعاء <b>المفتوح</b> يدخل أوكسجين جديد من الهواء ويتحد مع الفلز، فتزداد القراءة، ولهذا أجرى العلماء التجربة في وعاء مغلق.</p>');
-  function reset(){p=0;heat=false;const b=hb.children[0];b.classList.remove('on');b.textContent='🔥 ابدئي التسخين';draw()}
+  function reset(){p=0;heat=false;const b=hb.children[0];b.classList.remove('on');b.innerHTML=ic('fire','ابدئي التسخين');draw()}
   function state(){const R=RX[rx];const need=m*16/R.Ar;let oUsed=closed?Math.min(p*need,O2):p*need;const used=oUsed/16*R.Ar;
     return {R,oUsed,metal:m-used,oxide:used+oUsed,total:GLASS+AIR+m+(closed?0:oUsed),f:used/m}}
   function draw(){const S0=state(),R=S0.R;const col=mix(R.c0,R.c1,Math.min(1,S0.f*1.3));
@@ -85,11 +90,11 @@ mass:{t:'مختبر قانون حفظ الكتلة',s:'سخّني الفلز ف�
     for(let i=0;i<14;i++){const x=232+i*13,y=334+((i*7)%9);h+=`<circle cx="${x}" cy="${y}" r="${3+(i%3)}" fill="${mix(R.c0,R.c1,Math.min(1,S0.f*1.3+(i%4)*.05))}" opacity=".9"/>`}
     // air molecules (O2) inside
     const nO=closed?Math.round(8*(1-S0.oUsed/O2)):8;for(let i=0;i<nO;i++){const x=245+(i%4)*48+((i*13)%20),y=235+Math.floor(i/4)*38;h+=mol(x,y,'O2',.55)}
-    if(closed)h+=`<rect x="282" y="104" width="76" height="24" rx="6" fill="#b45309"/><text x="320" y="96" text-anchor="middle" font-size="13" fill="#fcd34d" font-family="IBM Plex Sans Arabic">سدادة محكمة</text>`;
-    else{h+=`<text x="320" y="96" text-anchor="middle" font-size="13" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">فتحة: يدخل هواء جديد</text>`;for(let i=0;i<3;i++)h+=`<path d="M${300+i*20} 60 v35" stroke="#7fe3da" stroke-width="2" marker-end="url(#ah)" opacity=".7"/>`;
+    if(closed)h+=`<rect x="282" y="104" width="76" height="24" rx="6" fill="#b45309"/><text direction="rtl" x="320" y="96" text-anchor="middle" font-size="13" fill="#fcd34d" font-family="IBM Plex Sans Arabic">سدادة محكمة</text>`;
+    else{h+=`<text direction="rtl" x="455" y="84" text-anchor="middle" font-size="13" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">فتحة: يدخل هواء جديد</text>`;for(let i=0;i<3;i++)h+=`<path d="M${300+i*20} 60 v35" stroke="#7fe3da" stroke-width="2" marker-end="url(#ah)" opacity=".7"/>`;
       h+=`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#7fe3da"/></marker></defs>`}
-    h+=`<text x="40" y="40" font-size="16" font-weight="700" fill="#f1d48a" font-family="IBM Plex Sans Arabic">${R.who}: ${R.n}</text>
-    <text x="40" y="64" font-size="14" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">كتلة الوعاء ${GLASS} g + الهواء داخله ${AIR} g</text>`;
+    h+=`<text x="320" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#f1d48a" font-family="IBM Plex Sans Arabic">${R.who}: ${R.n}</text>
+    <text direction="rtl" x="320" y="52" text-anchor="middle" font-size="14" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">كتلة الوعاء ${GLASS} g + الهواء داخله ${AIR} g</text>`;
     s.innerHTML=h;
     o.b.textContent=S0.total.toFixed(2);o.m.textContent=S0.metal.toFixed(2);o.x.textContent=S0.oxide.toFixed(2);o.o.textContent=S0.oUsed.toFixed(2)}
   const stopA=anim(dt=>{if(heat){p=Math.min(1,p+0.004);if(p>=1&&closed){}}draw()});
@@ -104,15 +109,15 @@ ratio:{t:'مختبر قانون التراكيب الثابتة',s:'فكّكي �
   const c1=card('المركب');const cb=btns(c1,Object.keys(CP).map((x,i)=>[SUBS(x),b=>{k=x;rows=[];[...cb.children].forEach(y=>y.classList.toggle('on',y===b));draw()},i?'':'on']));
   slider(c1,'كتلة العينة',2,100,1,m,'g',v=>{m=v;draw()});
   const c2=card('مصدر العينة');const sb=btns(c2,SRC.map((t,i)=>[t,b=>{src=i;[...sb.children].forEach(y=>y.classList.toggle('on',y===b));draw()},i?'alt':'on']));
-  btns(c2,[['📋 سجّلي هذه العينة',()=>{const C=CP[k],ma=m*C.ma/(C.ma+C.mb);rows.push([SRC[src],m,ma,m-ma]);if(rows.length>5)rows.shift();draw()}],['امسحي الجدول',()=>{rows=[];draw()},'alt']]);
+  btns(c2,[[ic('clip','سجّلي هذه العينة'),()=>{const C=CP[k],ma=m*C.ma/(C.ma+C.mb);rows.push([SRC[src],m,ma,m-ma]);if(rows.length>5)rows.shift();draw()}],['امسحي الجدول',()=>{rows=[];draw()},'alt']]);
   const o=ro(card('النتيجة'),[['a','كتلة العنصر الأول (g)'],['b','كتلة العنصر الثاني (g)'],['r','النسبة بين الكتلتين']]);
   sum('<p>مهما تغيّر <b>مصدر</b> العينة أو <b>كتلتها</b> تبقى نسبة كتلتي العنصرين ثابتة، وهذا هو <b>قانون التراكيب الثابتة</b> (برواست): جميع العينات لمركب معين تمتلك نفس النسب من العناصر المكوّنة له.</p>');
   function draw(){const C=CP[k],ma=m*C.ma/(C.ma+C.mb),mb=m-ma,R=C.ma/C.mb;
-    let h=`<text x="320" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#f1d48a" font-family="IBM Plex Sans Arabic">${C.n} ${SUBS(k)} · ${SRC[src]}</text>`;
+    let h=`<text direction="rtl" x="320" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#f1d48a" font-family="IBM Plex Sans Arabic">${C.n} ${SUBV(k)} · ${SRC[src]}</text>`;
     // sample beaker
     const sz=20+Math.sqrt(m)*5;
     h+=`<rect x="250" y="60" width="140" height="110" rx="14" fill="rgba(191,243,238,.08)" stroke="#9fd8e0" stroke-width="2.5"/><circle cx="320" cy="115" r="${sz/1.6}" fill="#2ad4c9" opacity=".55"/><text x="320" y="120" text-anchor="middle" font-family="Inter" font-weight="700" font-size="16" fill="#fff">${m} g</text>`;
-    h+=`<path d="M300 175 L200 225 M340 175 L440 225" stroke="#9fd8e0" stroke-width="2.5" stroke-dasharray="6 5"/><text x="320" y="210" text-anchor="middle" font-size="13" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">تفكيك</text>`;
+    h+=`<path d="M300 175 L200 225 M340 175 L440 225" stroke="#9fd8e0" stroke-width="2.5" stroke-dasharray="6 5"/><text direction="rtl" x="320" y="210" text-anchor="middle" font-size="13" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">تفكيك</text>`;
     const pa=12+Math.sqrt(ma)*4.2,pb=12+Math.sqrt(mb)*4.2;
     h+=atom(180,270,pa,C.a,false)+`<text x="180" y="${270+pa+22}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="15" fill="#fff">${C.a} : ${r2(ma)} g</text>`;
     h+=atom(460,270,pb,C.b,false)+`<text x="460" y="${270+pb+22}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="15" fill="#fff">${C.b} : ${r2(mb)} g</text>`;
@@ -123,30 +128,30 @@ ratio:{t:'مختبر قانون التراكيب الثابتة',s:'فكّكي �
 
 /* ---------------- 3. Gay-Lussac & Avogadro ---------------- */
 gaylussac:{t:'مختبر غي-لوساك وفرضية أفوكادرو',s:'اختاري التفاعل وشاهدي كيف تتحد الحجوم بنسب عددية بسيطة',init(){
-  const s=svg('0 0 640 430');
-  const RX={hcl:{r:[[1,'H2','هيدروجين'],[1,'Cl2','كلور']],p:[2,'HCl','كلوريد الهيدروجين'],eq:'H₂ + Cl₂ → 2HCl'},
-            h2o:{r:[[2,'H2','هيدروجين'],[1,'O2','أوكسجين']],p:[2,'H2O','بخار ماء'],eq:'2H₂ + O₂ → 2H₂O'},
-            nh3:{r:[[3,'H2','هيدروجين'],[1,'N2','نتروجين']],p:[2,'NH3','أمونيا'],eq:'N₂ + 3H₂ → 2NH₃'}};
+  const s=svg('0 0 640 465');
+  const RX={hcl:{r:[[1,'H2','هيدروجين'],[1,'Cl2','كلور']],p:[2,'HCl','كلوريد الهيدروجين'],eq:'H2 + Cl2 = 2HCl'},
+            h2o:{r:[[2,'H2','هيدروجين'],[1,'O2','أوكسجين']],p:[2,'H2O','بخار ماء'],eq:'2H2 + O2 = 2H2O'},
+            nh3:{r:[[3,'H2','هيدروجين'],[1,'N2','نتروجين']],p:[2,'NH3','أمونيا'],eq:'N2 + 3H2 = 2NH3'}};
   let k='hcl',V=1,t=1,run=false;
-  const c1=card('التفاعل');const bb=btns(c1,[['H₂ + Cl₂',b=>setK('hcl',b),'on'],['2H₂ + O₂',b=>setK('h2o',b)],['N₂ + 3H₂',b=>setK('nh3',b)]]);
+  const c1=card('التفاعل');const bb=btns(c1,[['H<sub>2</sub> + Cl<sub>2</sub>',b=>setK('hcl',b),'on'],['2H<sub>2</sub> + O<sub>2</sub>',b=>setK('h2o',b)],['N<sub>2</sub> + 3H<sub>2</sub>',b=>setK('nh3',b)]]);
   function setK(x,b){k=x;[...bb.children].forEach(y=>y.classList.toggle('on',y===b));t=0;run=false;draw()}
   slider(c1,'حجم الوعاء الواحد',1,10,1,V,'L',v=>{V=v;draw()});
-  btns(card('التحكم'),[['▶ ابدئي التفاعل',()=>{t=0;run=true}],['↺ قبل التفاعل',()=>{t=0;run=false;draw()},'alt']]);
+  btns(card('التحكم'),[[ic('play','ابدئي التفاعل'),()=>{t=0;run=true}],[ic('reset','قبل التفاعل'),()=>{t=0;run=false;draw()},'alt']]);
   const o=ro(card('الحجوم (نفس الضغط ودرجة الحرارة)'),[['a','المتفاعل الأول'],['b','المتفاعل الثاني'],['c','الناتج'],['r','النسبة']]);
   sum('<p><b>غي-لوساك:</b> تتناسب حجوم الغازات المتفاعلة والناتجة تناسباً عددياً بسيطاً إذا قيست تحت نفس الظروف من الضغط ودرجة الحرارة.</p><p><b>أفوكادرو:</b> الحجوم المتساوية من الغازات المختلفة (في نفس الظروف) تحوي أعداداً متساوية من الجزيئات؛ لاحظي أن كل وعاء فيه <b>4 جزيئات</b> دائماً، وأن جزيئات العناصر الغازية <b>ثنائية الذرة</b>.</p>');
   t=0;
   function jar(x,y,kind,label,alpha){let h=`<g opacity="${alpha}"><rect x="${x}" y="${y}" width="78" height="110" rx="10" fill="rgba(191,243,238,.07)" stroke="#9fd8e0" stroke-width="2"/>`;
     [[22,30],[56,30],[22,78],[56,78]].forEach(([a,b])=>h+=mol(x+a,y+b,kind,.62));
-    return h+`<text x="${x+39}" y="${y+130}" text-anchor="middle" font-size="12.5" fill="#cfe6fb" font-family="IBM Plex Sans Arabic">${label}</text></g>`}
-  function draw(){const R=RX[k];const n1=R.r[0][0],n2=R.r[1][0],n3=R.p[0];let h=`<text x="320" y="36" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#f1d48a" direction="ltr">${R.eq}</text>`;
+    return h+`<text direction="rtl" x="${x+39}" y="${y+130}" text-anchor="middle" font-size="12.5" fill="#cfe6fb" font-family="IBM Plex Sans Arabic">${label}</text></g>`}
+  function draw(){const R=RX[k];const n1=R.r[0][0],n2=R.r[1][0],n3=R.p[0];const EQ=R.eq.split(' = ');let h=`<g font-family="Inter" font-weight="700" font-size="22" fill="#f1d48a"><text x="298" y="36" text-anchor="end" direction="ltr">${SUBV(EQ[0])}</text><path d="M306 29h26m-7-6l7 6-7 6" fill="none" stroke="#f1d48a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="342" y="36" text-anchor="start" direction="ltr">${SUBV(EQ[1])}</text></g>`;
     const a=Math.max(0,1-t*1.4),b=Math.min(1,Math.max(0,t*1.4-.4));
-    const tot=n1+n2;let x=40;
+    const tot=n1+n2;let x=320-(tot*88-10+24)/2;
     for(let i=0;i<n1;i++){h+=jar(x,70,R.r[0][1],R.r[0][2],a);x+=88}
     h+=`<text x="${x+2}" y="135" font-size="26" fill="#cfe6fb" opacity="${a}">+</text>`;x+=24;
     for(let i=0;i<n2;i++){h+=jar(x,70,R.r[1][1],R.r[1][2],a);x+=88}
     h+=`<path d="M320 230 v40" stroke="#f1d48a" stroke-width="3"/><path d="M310 262 L320 280 L330 262Z" fill="#f1d48a"/>`;
     const w=n3*88-10;let px=320-w/2;for(let i=0;i<n3;i++){h+=jar(px,290,R.p[1],R.p[2],b);px+=88}
-    h+=`<text x="40" y="420" font-size="13" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">${n1+n2} حجوم من المتفاعلات ← ${n3} حجم من الناتج</text>`;
+    h+=`<text direction="rtl" x="320" y="452" text-anchor="middle" font-size="14" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">${n1+n2} حجوم من الغازات المتفاعلة تعطي ${n3} حجم من الغاز الناتج</text>`;
     s.innerHTML=h;
     o.a.textContent=n1*V+' L';o.b.textContent=n2*V+' L';o.c.textContent=n3*V+' L';o.r.textContent=n1+' : '+n2+' : '+n3}
   const st=anim(()=>{if(run){t=Math.min(1,t+0.012);draw();if(t>=1)run=false}});
@@ -166,16 +171,16 @@ mole:{t:'مختبر المول والكتلة المولية',s:'غيّري كت
   function M(){const f=SB[k].f;return Object.entries(f).reduce((a,[e,c])=>a+c*AR[e],0)}
   function draw(){const f=SB[k].f,Mv=M(),n=m/Mv,N=n*6.023e23,atoms=N*Object.values(f).reduce((a,b)=>a+b,0);
     mx.innerHTML='M('+SUBS(k)+') = '+Object.entries(f).map(([e,c])=>c+'×'+AR[e]).join(' + ')+' = <b style="color:#4ade80">'+r2(Mv,1)+' g/mol</b>';
-    let h=`<text x="320" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#f1d48a" font-family="IBM Plex Sans Arabic">${SB[k].n} ${SUBS(k)} · ${m} g</text>`;
+    let h=`<text direction="rtl" x="320" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#f1d48a" font-family="IBM Plex Sans Arabic">${SB[k].n} ${SUBV(k)} · ${m} g</text>`;
     // mole bags
     const full=Math.floor(n),part=n-full,show=Math.min(10,Math.ceil(n));
     for(let i=0;i<show;i++){const x=70+(i%5)*110,y=70+Math.floor(i/5)*150,fr=i<full?1:part;
       h+=`<path d="M${x} ${y+30} Q${x} ${y+120} ${x+40} ${y+120} Q${x+80} ${y+120} ${x+80} ${y+30} Z" fill="#0d3d5c" stroke="#9fd8e0" stroke-width="2"/>`;
       h+=`<clipPath id="bc${i}"><path d="M${x} ${y+30} Q${x} ${y+120} ${x+40} ${y+120} Q${x+80} ${y+120} ${x+80} ${y+30} Z"/></clipPath><rect x="${x}" y="${y+120-90*fr}" width="80" height="${90*fr}" fill="#2ad4c9" opacity=".75" clip-path="url(#bc${i})"/>`;
       h+=`<path d="M${x+18} ${y+30} Q${x+40} ${y+8} ${x+62} ${y+30}" fill="none" stroke="#f1d48a" stroke-width="3"/><text x="${x+40}" y="${y+142}" text-anchor="middle" font-family="Inter" font-size="12.5" fill="#cfe6fb">${i<full?'1 mol':r2(part)+' mol'}</text>`}
-    if(n>10)h+=`<text x="320" y="400" text-anchor="middle" font-size="14" fill="#fcd34d" font-family="IBM Plex Sans Arabic">(تظهر أول 10 مولات فقط)</text>`;
-    h+=`<text x="320" y="${n>10?380:400}" text-anchor="middle" font-size="13" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">كل كيس ممتلئ = مول واحد، فيه \u2066${NA}\u2069 جسيمة وكتلته \u2066${r2(Mv,1)} g\u2069</text>`;
-    s.innerHTML=h;o.n.textContent=r2(n,3);o.N.textContent=sci(N);o.A.textContent=sci(atoms);o.m1.textContent=sci(Mv/6.023e23)}
+    if(n>10)h+=`<text direction="rtl" x="320" y="400" text-anchor="middle" font-size="14" fill="#fcd34d" font-family="IBM Plex Sans Arabic">(تظهر أول 10 مولات فقط)</text>`;
+    h+=`<text direction="rtl" x="320" y="${n>10?380:400}" text-anchor="middle" font-size="13" fill="#9fd8e0" font-family="IBM Plex Sans Arabic">كل كيس ممتلئ = مول واحد، فيه ${NA} جسيمة وكتلته ${r2(Mv,1)} g</text>`;
+    s.innerHTML=h;o.n.textContent=r2(n,3);o.N.innerHTML=sci(N);o.A.innerHTML=sci(atoms);o.m1.innerHTML=sci(Mv/6.023e23)}
   draw()}},
 
 /* ---------------- 5. empirical & molecular formula ---------------- */
@@ -188,8 +193,8 @@ formula:{t:'مختبر الصيغة الوضعية والجزيئية',s:'من �
   const c2=card('أو صمّمي مركباً (كاربون، هيدروجين، نتروجين، والباقي أوكسجين)');
   slider(c2,'C %',0,90,0.5,cus.C,'',v=>{cus.C=v;mode='c';draw()});slider(c2,'H %',0,20,0.1,cus.H,'',v=>{cus.H=v;mode='c';draw()});slider(c2,'N %',0,40,0.5,cus.N,'',v=>{cus.N=v;mode='c';draw()});
   slider(c2,'الكتلة المولية (0 = غير معلومة)',0,300,1,Mc,'g/mol',v=>{Mc=v;mode='c';draw()});
-  sum('<p><b>الخطوات:</b> ① النسبة المئوية ÷ الكتلة الذرية = نسبة عدد الذرات ② نقسم على أصغر نسبة ونقرّب لأقرب عدد صحيح ← <b>الصيغة الوضعية</b> ③ وحدات الصيغة الوضعية = الكتلة المولية للمادة ÷ الكتلة المولية للصيغة الوضعية ④ الصيغة الجزيئية = الصيغة الوضعية × الوحدات.</p>');
-  const fm=(o)=>Object.entries(o).filter(([e,c])=>c>0).map(([e,c])=>e+(c>1?SUBS(String(c)):'')).join('');
+  sum('<p><b>الخطوات:</b> '+NUM(1)+' النسبة المئوية ÷ الكتلة الذرية = نسبة عدد الذرات '+NUM(2)+' نقسم على أصغر نسبة ونقرّب لأقرب عدد صحيح '+ARR+' <b>الصيغة الوضعية</b> '+NUM(3)+' وحدات الصيغة الوضعية = الكتلة المولية للمادة ÷ الكتلة المولية للصيغة الوضعية '+NUM(4)+' الصيغة الجزيئية = الصيغة الوضعية × الوحدات.</p>');
+  const fm=(o)=>Object.entries(o).filter(([e,c])=>c>0).map(([e,c])=>e+(c>1?'<sub>'+c+'</sub>':'')).join('');
   function draw(){let P,M;if(mode==='p'){P=PR[k].p;M=PR[k].M}else{const o=Math.max(0,100-cus.C-cus.H-cus.N);P={C:cus.C,H:cus.H,N:cus.N,O:+o.toFixed(2)};M=Mc}
     const els=Object.keys(P).filter(e=>P[e]>0);if(els.length<2){box.innerHTML='<p>اختاري عنصرين على الأقل.</p>';return}
     const rat=els.map(e=>P[e]/AR[e]),mn=Math.min(...rat);let q=rat.map(r=>r/mn);
@@ -202,7 +207,7 @@ formula:{t:'مختبر الصيغة الوضعية والجزيئية',s:'من �
     if(mult>1)h+=`<p style="color:#fcd34d">النسب ليست أعداداً صحيحة، فضربناها جميعاً في ${mult}.</p>`;
     h+=`<p style="font-size:18px">الصيغة الوضعية: <b class="m" style="color:#4ade80;font-size:22px">${fm(emp)}</b> ، كتلتها المولية = <span class="m">${r2(Me,1)} g/mol</span></p>`;
     if(M>0){const u=Math.max(1,Math.round(M/Me));const mo={};els.forEach(e=>mo[e]=emp[e]*u);
-      h+=`<p style="font-size:17px">وحدات الصيغة الوضعية = <span class="m">${M} ÷ ${r2(Me,1)} = ${Math.abs(M/Me-u)<0.02?u:r2(M/Me,2)+' ≈ '+u}</span></p><p style="font-size:18px">الصيغة الجزيئية = <span class="m">(${fm(emp)}) × ${u}</span> = <b class="m" style="color:#f1d48a;font-size:24px">${fm(mo)}</b></p>`;
+      h+=`<p style="font-size:17px">وحدات الصيغة الوضعية = <span class="m">${M} ÷ ${r2(Me,1)} = ${Math.abs(M/Me-u)<0.02?u:r2(M/Me,2)+'</span> ونقرّبها إلى <span class="m">'+u}</span></p><p style="font-size:18px">الصيغة الجزيئية = <span class="m">(${fm(emp)}) × ${u}</span> = <b class="m" style="color:#f1d48a;font-size:24px">${fm(mo)}</b></p>`;
       let ax='';let x=20;Object.entries(mo).forEach(([e,c])=>{for(let i=0;i<Math.min(c,30);i++){ax+=atom(x,22,10,e,false);x+=19}});h+=`<svg viewBox="0 0 ${Math.max(200,x+10)} 44" style="width:100%;max-height:60px">${ax}</svg>`}
     else h+='<p style="color:#9fd8e0">الكتلة المولية غير معلومة، فنكتفي بالصيغة الوضعية.</p>';
     box.innerHTML=h;box.querySelectorAll('td,th').forEach(c=>{c.style.padding='4px 6px';c.style.borderBottom='1px solid #0d3d5c';c.style.textAlign='center'})}
